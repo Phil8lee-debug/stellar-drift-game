@@ -106,9 +106,13 @@ export function createRenderer(canvas) {
       ctx.fillRect(-32 * s, -20 * s, 40 * s, 40 * s);
     }
 
-    // Ship body
-    ctx.fillStyle = '#ddeeff';
-    ctx.strokeStyle = '#88bbdd';
+    // Ship hull with gradient
+    const hullGrad = ctx.createLinearGradient(-8 * s, -7 * s, 14 * s, 7 * s);
+    hullGrad.addColorStop(0, '#99bbdd');
+    hullGrad.addColorStop(0.5, '#ddeeff');
+    hullGrad.addColorStop(1, '#aaccee');
+    ctx.fillStyle = hullGrad;
+    ctx.strokeStyle = '#6699bb';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(14 * s, 0);
@@ -119,8 +123,21 @@ export function createRenderer(canvas) {
     ctx.fill();
     ctx.stroke();
 
-    // Cockpit
-    ctx.fillStyle = '#44aadd';
+    // Wing accents
+    ctx.strokeStyle = '#44aadd44';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(6 * s, -2 * s);
+    ctx.lineTo(-6 * s, -6 * s);
+    ctx.moveTo(6 * s, 2 * s);
+    ctx.lineTo(-6 * s, 6 * s);
+    ctx.stroke();
+
+    // Cockpit canopy
+    const canopyGrad = ctx.createRadialGradient(4 * s, -1 * s, 0, 4 * s, 0, 4 * s);
+    canopyGrad.addColorStop(0, '#88ddff');
+    canopyGrad.addColorStop(1, '#2288bb');
+    ctx.fillStyle = canopyGrad;
     ctx.beginPath();
     ctx.ellipse(4 * s, 0, 4 * s, 3 * s, 0, 0, Math.PI * 2);
     ctx.fill();

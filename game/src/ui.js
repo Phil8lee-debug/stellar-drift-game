@@ -1,5 +1,6 @@
 // HUD overlay: fuel bar, speed, coordinates, minimap, discovery log, and scan prompt.
 import { FUEL_MAX, MINIMAP_SIZE, MINIMAP_MARGIN, LOG_MAX_ENTRIES, WORLD_SIZE, SCAN_RANGE } from './config.js';
+import { findNearestUndiscovered } from './scanner.js';
 
 export function drawUI(ctx, state) {
   const { ship, scanner, map, camera } = state;
@@ -38,6 +39,23 @@ export function drawUI(ctx, state) {
 
   // Minimap (top-right)
   drawMinimap(ctx, ship, map, W - MINIMAP_MARGIN - MINIMAP_SIZE, MINIMAP_MARGIN);
+
+  // Nearest planet direction indicator
+  const dirTarget = findNearestInRange(ship, map.planets) || findNearestUndiscovered(ship, map.planets);
+  if (dirTarget) {
+    const angle = Math.atan2(dirTarget.y - ship.y, dirTarget.x - ship.x);
+    const ix = W / 2 + Math.cos(angle) * 80;
+    const iy = H / 2 + Math.sin(angle) * 80;
+    ctx.fillStyle = 'rgba(68, 255, 170, 0.6)';
+    ctx.beginPath();
+    ctx.arc(ix, iy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(68, 255, 170, 0.4)';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    const dirDist = Math.round(Math.hypot(dirTarget.x - ship.x, dirTarget.y - ship.y));
+    ctx.fillText(`${dirDist}m`, ix, iy - 10);
+  }
 
   // Fuel warning
   if (ship.fuel < 20) {
